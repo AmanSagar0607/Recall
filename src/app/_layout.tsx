@@ -10,6 +10,7 @@ import { useEffect } from 'react';
 import { View } from 'react-native';
 import { useCSSVariable } from 'uniwind';
 
+import { FocusProvider } from '@/lib/focus-store';
 import { AppStoreProvider, useAppStore } from '@/lib/store';
 
 SplashScreen.preventAutoHideAsync();
@@ -63,10 +64,13 @@ function ThemedNavigation() {
     <ThemeProvider
       value={{ ...base, dark: mode === 'dark', colors: { ...base.colors, background: background ?? base.colors.background, card: card ?? base.colors.card, text: text ?? base.colors.text, border: border ?? base.colors.border, primary: primary ?? base.colors.primary } }}>
       <StatusBar style={mode === 'dark' ? 'light' : 'dark'} />
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: background } }}>
-        <Stack.Screen name="(tabs)" />
-        <Stack.Screen name="import" options={{ presentation: 'modal' }} />
-      </Stack>
+      <FocusProvider>
+        <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: background } }}>
+          <Stack.Screen name="(tabs)" />
+          <Stack.Screen name="import" options={{ presentation: 'modal' }} />
+          <Stack.Screen name="focus" />
+        </Stack>
+      </FocusProvider>
     </ThemeProvider>
   );
 }
