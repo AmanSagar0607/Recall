@@ -3,6 +3,7 @@
 **Practice. Remember. Improve.**
 
 Recall is an open-source, offline-first MCQ practice application built with React Native and Expo.
+Created by [Aman Sagar](https://amansagar.in).
 
 Import your own study materials, turn them into practice questions, take mock tests, and track your performance — without depending on cloud services or sharing your study data.
 
@@ -20,7 +21,7 @@ Recall aims to make personal exam preparation simple, private, and accessible.
 
 Unlike online quiz platforms, Recall is designed around local-first learning. Your documents, question banks, practice sessions, and results stay on your device.
 
-## 🚀 Planned Features
+## 🚀 Features
 
 ### 📚 Document Import
 
@@ -28,12 +29,14 @@ Import study materials and build your personal question bank.
 
 Supported document formats:
 
-- PDF
+- PDF (text-based; web build for now)
 - DOCX
 - ODT
 - XLSX
 - CSV
-- TXT
+- TXT, or pasted text
+
+The importer finds numbered questions, options, inline answers (`Answer: B`, starred options), explanations and separate answer keys (`1. B 2. C`, even on later pages). Answers are matched by question number. **It never guesses:** missing answers, conflicts between an inline answer and the key, and ambiguous answers are flagged in an editable preview. Questions without a verified answer are left out of practice and tests until you fix them.
 
 ### 📝 Practice Modes
 
@@ -44,7 +47,8 @@ Supported document formats:
 - Navigate between questions.
 
 **Test Mode**
-- Simulate an exam.
+- Simulate an exam with a question count and a countdown timer.
+- Question palette and mark-for-review; auto-submit when time runs out.
 - Answer questions without immediate feedback.
 - Review answers after submission.
 - View your final score and performance.
@@ -68,8 +72,8 @@ Results include:
 
 ### 📈 Progress Tracking
 
-- Practice history
-- Previous test results
+- Practice history, filterable by question bank
+- Previous test results, with review filters (incorrect, unanswered, bookmarked, marked)
 - Performance summaries
 - Question review
 - Track improvement over time
@@ -92,10 +96,11 @@ Results include:
 | Expo | Development and Android builds |
 | TypeScript | Type safety |
 | Expo Router | Navigation |
-| SQLite | Local structured storage |
+| Panel UI (`panelui-native`) | UI components, gray light/dark theme |
+| SQLite (`expo-sqlite`) | Local storage on Android |
+| IndexedDB | Local storage in the browser |
 | Expo Document Picker | Document selection |
-
-Browser-compatible alternatives will be used where native functionality is unavailable.
+| pdf.js, mammoth, JSZip, SheetJS, Papa Parse | On-device document parsing |
 
 ## 💻 Development
 
@@ -134,25 +139,35 @@ npx expo start
 
 ## 📱 Android Builds
 
-Recall is designed to support Android builds through Expo Application Services (EAS).
+Android builds use Expo Application Services (EAS) cloud builds; Android Studio is not required. Package: `com.amansagar.recall`. The app requests no extra Android permissions.
 
-Android APK generation can be performed using cloud builds without requiring a local Android Studio installation.
+```bash
+npx eas-cli@latest login
+npx eas-cli@latest init
+npx eas-cli@latest build -p android --profile preview     # installable APK
+npx eas-cli@latest build -p android --profile production  # AAB for Google Play
+```
+
+### Known limitations
+
+- Scanned (image-only) PDFs are detected and rejected; there is no OCR.
+- PDF import currently works in the web build only. On Android, use DOCX, ODT, XLSX, CSV or TXT for now.
 
 ## 🗺️ Roadmap
 
-- [ ] Initialize Expo + React Native + TypeScript project
-- [ ] Build application navigation and dashboard
-- [ ] Implement document import
-- [ ] Extract questions from supported formats
-- [ ] Create and manage question banks
-- [ ] Implement Practice Mode
-- [ ] Implement Test Mode
-- [ ] Add scoring and result summaries
-- [ ] Implement local data persistence
-- [ ] Add practice history and progress tracking
-- [ ] Add dark and light themes
+- [x] Initialize Expo + React Native + TypeScript project
+- [x] Build application navigation and dashboard
+- [x] Implement document import
+- [x] Extract questions from supported formats
+- [x] Create and manage question banks
+- [x] Implement Practice Mode
+- [x] Implement Test Mode
+- [x] Add scoring and result summaries
+- [x] Implement local data persistence
+- [x] Add practice history and progress tracking
+- [x] Add dark and light themes
 - [ ] Test offline functionality
-- [ ] Prepare Android APK builds
+- [x] Prepare Android APK builds
 - [ ] Publish first stable release
 
 ## 🔐 Data & Privacy
