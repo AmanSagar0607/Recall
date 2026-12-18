@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="assets/images/icon.png" width="112" alt="Recall logo" />
+
 # Recall
 
 ### Practice. Remember. Improve.
