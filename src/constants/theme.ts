@@ -9,20 +9,48 @@ import { Platform } from 'react-native';
 
 export const Colors = {
   light: {
-    text: '#000000',
-    background: '#ffffff',
-    backgroundElement: '#F0F0F3',
-    backgroundSelected: '#E0E1E6',
-    textSecondary: '#60646C',
+    text: '#13161B',
+    textSecondary: '#59616E',
+    textMuted: '#8A919D',
+    background: '#F5F6F8',
+    surface: '#FFFFFF',
+    surfaceAlt: '#EEF0F3',
+    backgroundElement: '#EEF0F3',
+    backgroundSelected: '#E4E7FF',
+    border: '#E2E5EA',
+    primary: '#4446D8',
+    primarySoft: '#ECEDFF',
+    onPrimary: '#FFFFFF',
+    success: '#13805B',
+    successSoft: '#E6F5EE',
+    error: '#C23A3A',
+    errorSoft: '#FCECEC',
+    warning: '#A86200',
+    warningSoft: '#FFF3DE',
   },
   dark: {
-    text: '#ffffff',
-    background: '#000000',
-    backgroundElement: '#212225',
-    backgroundSelected: '#2E3135',
-    textSecondary: '#B0B4BA',
+    text: '#EDF0F4',
+    textSecondary: '#A4ACB8',
+    textMuted: '#6E7685',
+    background: '#0E1015',
+    surface: '#171A21',
+    surfaceAlt: '#20242D',
+    backgroundElement: '#20242D',
+    backgroundSelected: '#2A2E55',
+    border: '#272C36',
+    primary: '#8F92FF',
+    primarySoft: '#23264A',
+    onPrimary: '#0E1015',
+    success: '#4DC48D',
+    successSoft: '#14291F',
+    error: '#F17575',
+    errorSoft: '#2F191A',
+    warning: '#EFB24E',
+    warningSoft: '#2D2415',
   },
 } as const;
+
+export type Palette = { [K in keyof typeof Colors.light]: string };
 
 export type ThemeColor = keyof typeof Colors.light & keyof typeof Colors.dark;
 

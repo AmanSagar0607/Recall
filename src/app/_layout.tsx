@@ -1,18 +1,72 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router';
-import * as SplashScreen from 'expo-splash-screen';
-import { useColorScheme } from 'react-native';
+import '../global.css';
 
-import { AnimatedSplashOverlay } from '@/components/animated-icon';
-import AppTabs from '@/components/app-tabs';
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
+import * as SplashScreen from 'expo-splash-screen';
+import { StatusBar } from 'expo-status-bar';
+import { PanelUIProvider } from 'panelui-native/provider';
+import { useTheme as usePanelTheme, useThemeMode } from 'panelui-native/theme';
+import { Text } from 'panelui-native/primitives/text';
+import { useEffect } from 'react';
+import { View } from 'react-native';
+import { useCSSVariable } from 'uniwind';
+
+import { AppStoreProvider, useAppStore } from '@/lib/store';
 
 SplashScreen.preventAutoHideAsync();
 
-export default function TabLayout() {
-  const colorScheme = useColorScheme();
+export default function RootLayout() {
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <AnimatedSplashOverlay />
-      <AppTabs />
+    <PanelUIProvider>
+      <AppStoreProvider>
+        <ThemedNavigation />
+      </AppStoreProvider>
+    </PanelUIProvider>
+  );
+}
+
+function ThemedNavigation() {
+  const { ready, error, settings } = useAppStore();
+  const { setTheme } = usePanelTheme();
+  const { mode } = useThemeMode();
+  const [background, card, text, border, primary] = useCSSVariable([
+    '--color-background',
+    '--color-card',
+    '--color-foreground',
+    '--color-border',
+    '--color-primary',
+  ]) as (string | undefined)[];
+
+  useEffect(() => {
+    if (ready) setTheme(settings.theme);
+  }, [ready, settings.theme, setTheme]);
+
+  useEffect(() => {
+    if (ready) SplashScreen.hideAsync();
+  }, [ready]);
+
+  if (!ready) return null;
+  if (error) {
+    return (
+      <View className="flex-1 items-center justify-center gap-2 bg-background p-8">
+        <Text size="lg" weight="semibold">
+          Local storage could not be opened
+        </Text>
+        <Text muted className="text-center">
+          {error}
+        </Text>
+      </View>
+    );
+  }
+
+  const base = mode === 'dark' ? DarkTheme : DefaultTheme;
+  return (
+    <ThemeProvider
+      value={{ ...base, dark: mode === 'dark', colors: { ...base.colors, background: background ?? base.colors.background, card: card ?? base.colors.card, text: text ?? base.colors.text, border: border ?? base.colors.border, primary: primary ?? base.colors.primary } }}>
+      <StatusBar style={mode === 'dark' ? 'light' : 'dark'} />
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: background } }}>
+        <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="import" options={{ presentation: 'modal' }} />
+      </Stack>
     </ThemeProvider>
   );
 }

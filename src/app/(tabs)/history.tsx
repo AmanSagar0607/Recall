@@ -1,0 +1,122 @@
+import { router } from 'expo-router';
+import { Badge } from 'panelui-native/components/badge';
+import { Button } from 'panelui-native/components/button';
+import { Card } from 'panelui-native/components/card';
+import { Chip } from 'panelui-native/components/chip';
+import { EmptyState } from 'panelui-native/components/empty-state';
+import { Item } from 'panelui-native/components/item';
+import { ClockIcon } from 'panelui-native/icons';
+import { Text } from 'panelui-native/primitives/text';
+import { useState } from 'react';
+import { ScrollView, View } from 'react-native';
+
+import { Screen, SectionTitle, Stat, confirmAsync, relativeDate } from '@/components/ui';
+import { formatDuration, formatMarks } from '@/lib/scoring';
+import { bankStats } from '@/lib/session';
+import { useAppStore } from '@/lib/store';
+
+export default function History() {
+  const { attempts, clearHistory } = useAppStore();
+  const [bankFilter, setBankFilter] = useState<string | null>(null);
+
+  const bankIds = [...new Map(attempts.map((a) => [a.bankId, a.bankTitle])).entries()];
+  const shown = bankFilter ? attempts.filter((a) => a.bankId === bankFilter) : attempts;
+
+  const onClear = async () => {
+    if (await confirmAsync('Clear history?', 'All practice and test results will be removed from this device. Question banks and bookmarks are kept.', 'Clear', true)) {
+      await clearHistory();
+      setBankFilter(null);
+    }
+  };
+
+  return (
+    <Screen
+      title="History"
+      subtitle={`${attempts.length} session${attempts.length === 1 ? '' : 's'}`}
+      right={
+        attempts.length ? (
+          <Button variant="ghost" size="sm" onPress={onClear}>
+            Clear
+          </Button>
+        ) : undefined
+      }>
+      {!attempts.length ? (
+        <EmptyState variant="card">
+          <EmptyState.Header>
+            <EmptyState.Media>
+              <ClockIcon size={28} />
+            </EmptyState.Media>
+            <EmptyState.Title>No sessions yet</EmptyState.Title>
+            <EmptyState.Description>Finish a practice session or a mock test and your results are saved here.</EmptyState.Description>
+          </EmptyState.Header>
+        </EmptyState>
+      ) : (
+        <>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerClassName="gap-2">
+            <Chip selected={bankFilter === null} onPress={() => setBankFilter(null)}>
+              All banks
+            </Chip>
+            {bankIds.map(([id, title]) => (
+              <Chip key={id} selected={bankFilter === id} onPress={() => setBankFilter(id)}>
+                {title}
+              </Chip>
+            ))}
+          </ScrollView>
+
+          {bankFilter && <BankSummary bankId={bankFilter} />}
+
+          <SectionTitle>Sessions</SectionTitle>
+          <View className="gap-2">
+            {shown.map((a) => {
+              const percent = a.maxScore ? Math.round((a.score / a.maxScore) * 100) : 0;
+              return (
+                <Item key={a.id} variant="outline" size="sm" className="bg-card" onPress={() => router.push({ pathname: '/results/[id]', params: { id: a.id } })}>
+                  <Item.Content>
+                    <View className="flex-row items-center gap-2">
+                      <Badge size="xs" variant={a.mode === 'test' ? 'info' : 'secondary'}>
+                        {a.mode === 'test' ? 'Test' : 'Practice'}
+                      </Badge>
+                      <Text size="xs" muted>
+                        {relativeDate(a.createdAt)} · {formatDuration(a.durationSeconds)}
+                      </Text>
+                    </View>
+                    <Item.Title numberOfLines={1}>{a.bankTitle}</Item.Title>
+                    <Item.Description>
+                      ✓ {a.correct} · ✗ {a.incorrect} · — {a.unanswered}
+                    </Item.Description>
+                  </Item.Content>
+                  <Item.Actions className="items-end">
+                    <Text weight="bold" className={percent < 0 ? 'text-destructive' : percent >= 70 ? 'text-success' : ''}>
+                      {formatMarks(a.score)}/{a.maxScore}
+                    </Text>
+                    <Text size="xs" muted>
+                      {percent}%
+                    </Text>
+                  </Item.Actions>
+                </Item>
+              );
+            })}
+          </View>
+        </>
+      )}
+    </Screen>
+  );
+
+  function BankSummary({ bankId }: { bankId: string }) {
+    const s = bankStats(bankId, attempts);
+    return (
+      <Card>
+        <Card.Header>
+          <Card.Title size="base">Performance</Card.Title>
+        </Card.Header>
+        <Card.Content>
+          <View className="flex-row flex-wrap gap-2">
+            <Stat value={s.attempts} label="Sessions" />
+            <Stat value={s.bestPercent === null ? '—' : `${s.bestPercent}%`} label="Best score" tone="success" />
+            <Stat value={s.avgAccuracy === null ? '—' : `${s.avgAccuracy}%`} label="Avg accuracy" tone="primary" />
+          </View>
+        </Card.Content>
+      </Card>
+    );
+  }
+}

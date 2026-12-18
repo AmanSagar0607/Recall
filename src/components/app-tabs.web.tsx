@@ -1,118 +1,81 @@
-import {
-  Tabs,
-  TabList,
-  TabTrigger,
-  TabSlot,
-  TabTriggerSlotProps,
-  TabListProps,
-} from 'expo-router/ui';
-import { SymbolView } from 'expo-symbols';
-import type { ComponentProps } from 'react';
-import { Pressable, useColorScheme, View, StyleSheet } from 'react-native';
+// Web (dev preview) navigation: bottom tabs at phone widths, a left rail on wide windows.
+import { TabList, TabSlot, TabTrigger, Tabs, type TabTriggerSlotProps } from 'expo-router/ui';
+import { SymbolView, type AndroidSymbol } from 'expo-symbols';
+import { Text } from 'panelui-native/primitives/text';
+import { Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { useColors } from '@/components/ui';
 
-import { Colors, MaxContentWidth, Spacing } from '@/constants/theme';
+export const WIDE_BREAKPOINT = 900;
 
-import { ExternalLink } from './external-link';
-import { ThemedText } from './themed-text';
-import { ThemedView } from './themed-view';
+const TABS = [
+  { name: 'index', href: '/', label: 'Home', icon: 'home' },
+  { name: 'library', href: '/library', label: 'Library', icon: 'library_books' },
+  { name: 'history', href: '/history', label: 'History', icon: 'history' },
+  { name: 'settings', href: '/settings', label: 'Settings', icon: 'settings' },
+] as const satisfies readonly { name: string; href: string; label: string; icon: AndroidSymbol }[];
 
 export default function AppTabs() {
+  const wide = useWindowDimensions().width >= WIDE_BREAKPOINT;
   return (
-    <Tabs>
-      <TabSlot style={{ height: '100%' }} />
-      <TabList asChild>
-        <CustomTabList>
-          <TabTrigger name="home" href="/" asChild>
-            <TabButton>Home</TabButton>
-          </TabTrigger>
-          <TabTrigger name="explore" href="/explore" asChild>
-            <TabButton>Explore</TabButton>
-          </TabTrigger>
-        </CustomTabList>
-      </TabList>
+    <Tabs style={wide ? styles.rowRoot : styles.root}>
+      {wide ? (
+        <TabList asChild>
+          <View style={styles.rail} className="border-r border-border bg-card px-3 pt-6">
+            <Text size="xl" weight="bold" className="mb-6 px-3">
+              Recall
+            </Text>
+            {TABS.map((tab) => (
+              <TabTrigger key={tab.name} name={tab.name} href={tab.href} asChild>
+                <TabButton label={tab.label} icon={tab.icon} wide />
+              </TabTrigger>
+            ))}
+          </View>
+        </TabList>
+      ) : null}
+      <TabSlot style={styles.slot} />
+      {!wide ? (
+        <TabList asChild>
+          <View style={styles.bar} className="border-t border-border bg-card px-2 pb-2 pt-1">
+            {TABS.map((tab) => (
+              <TabTrigger key={tab.name} name={tab.name} href={tab.href} asChild>
+                <TabButton label={tab.label} icon={tab.icon} />
+              </TabTrigger>
+            ))}
+          </View>
+        </TabList>
+      ) : null}
     </Tabs>
   );
 }
 
-type TabButtonProps = Omit<TabTriggerSlotProps, 'ref'> & Pick<ComponentProps<typeof Pressable>, 'ref'>;
-
-export function TabButton({ children, isFocused, ...props }: TabButtonProps) {
+function TabButton({ label, icon, wide, isFocused, ref, ...props }: TabTriggerSlotProps & { label: string; icon: AndroidSymbol; wide?: boolean }) {
+  const colors = useColors();
+  const tint = isFocused ? colors.foreground : colors.muted;
   return (
-    <Pressable {...props} style={({ pressed }) => pressed && styles.pressed}>
-      <ThemedView
-        type={isFocused ? 'backgroundSelected' : 'backgroundElement'}
-        style={styles.tabButtonView}>
-        <ThemedText type="small" themeColor={isFocused ? 'text' : 'textSecondary'}>
-          {children}
-        </ThemedText>
-      </ThemedView>
+    <Pressable
+      ref={ref as never} // expo-router types this ref as the View component, not an instance
+      {...props}
+      role="tab"
+      aria-selected={isFocused}
+      accessibilityLabel={label}
+      style={wide ? styles.railButton : styles.barButton}
+      className={`rounded-xl focus-visible:outline-2 focus-visible:outline-ring ${wide && isFocused ? 'bg-secondary' : ''}`}>
+      <View className={!wide ? `rounded-full px-5 py-1 ${isFocused ? 'bg-secondary' : ''}` : ''}>
+        <SymbolView name={{ web: icon, android: icon }} size={22} tintColor={tint} />
+      </View>
+      <Text size={wide ? 'sm' : 'xs'} weight={isFocused ? 'semibold' : 'normal'} muted={!isFocused}>
+        {label}
+      </Text>
     </Pressable>
   );
 }
 
-export function CustomTabList(props: TabListProps) {
-  const scheme = useColorScheme();
-  const colors = Colors[scheme === 'dark' ? 'dark' : 'light'];
-
-  return (
-    <View {...props} style={styles.tabListContainer}>
-      <ThemedView type="backgroundElement" style={styles.innerContainer}>
-        <ThemedText type="smallBold" style={styles.brandText}>
-          Expo Starter
-        </ThemedText>
-
-        {props.children}
-
-        <ExternalLink href="https://docs.expo.dev" asChild>
-          <Pressable style={styles.externalPressable}>
-            <ThemedText type="link">Docs</ThemedText>
-            <SymbolView
-              tintColor={colors.text}
-              name={{ ios: 'arrow.up.right.square', web: 'link' }}
-              size={12}
-            />
-          </Pressable>
-        </ExternalLink>
-      </ThemedView>
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
-  tabListContainer: {
-    position: 'absolute',
-    width: '100%',
-    padding: Spacing.three,
-    justifyContent: 'center',
-    alignItems: 'center',
-    flexDirection: 'row',
-  },
-  innerContainer: {
-    paddingVertical: Spacing.two,
-    paddingHorizontal: Spacing.five,
-    borderRadius: Spacing.five,
-    flexDirection: 'row',
-    alignItems: 'center',
-    flexGrow: 1,
-    gap: Spacing.two,
-    maxWidth: MaxContentWidth,
-  },
-  brandText: {
-    marginRight: 'auto',
-  },
-  pressed: {
-    opacity: 0.7,
-  },
-  tabButtonView: {
-    paddingVertical: Spacing.one,
-    paddingHorizontal: Spacing.three,
-    borderRadius: Spacing.three,
-  },
-  externalPressable: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    alignItems: 'center',
-    gap: Spacing.one,
-    marginLeft: Spacing.three,
-  },
+  root: { flex: 1 },
+  rowRoot: { flex: 1, flexDirection: 'row' },
+  slot: { flex: 1 },
+  rail: { width: 220, flexDirection: 'column', justifyContent: 'flex-start', alignItems: 'stretch' },
+  bar: { flexDirection: 'row', justifyContent: 'space-around' },
+  barButton: { flex: 1, alignItems: 'center', gap: 2, paddingVertical: 4 },
+  railButton: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 12, paddingVertical: 10, marginBottom: 4 },
 });

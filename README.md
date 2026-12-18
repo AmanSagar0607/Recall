@@ -1,56 +1,43 @@
-# Welcome to your Expo app 👋
+# Recall
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Offline MCQ practice for Android, built with Expo SDK 58, React Native, Expo Router and [Panel UI](https://panelui.dev). Created by Aman Sagar ([amansagar.in](https://amansagar.in)).
 
-## Get started
+Everything runs on the device: no account, backend, cloud sync, analytics or external APIs. Imported files are never uploaded.
 
-1. Install dependencies
+## Features
 
-   ```bash
-   npm install
-   ```
+- **Import** PDF (text-based), DOCX, ODT, XLSX, CSV, TXT or pasted text. The importer finds question numbers, options (A–H, `(a)`, `(1)`), inline answers (`Answer: B`, `Ans. (b)`, starred options), explanations and separate answer keys (`1. B 2. C`, even on later pages or per section). Answers are matched by question number.
+- **Never guesses.** Missing answers, inline-vs-key conflicts and ambiguous answers are flagged in the import preview. Every question can be edited before saving. Questions without a verified answer are left out of practice and tests.
+- **Practice:** one question at a time, instant feedback with the correct answer and explanation, bookmarks, restart. Sets: all, not attempted, got wrong, bookmarked.
+- **Mock test:** choose question count and duration, countdown timer, question palette, mark for review, submit confirmation, auto-submit at time-out.
+- **Scoring** (shared by both modes): correct +1, incorrect −0.5, unanswered 0.
+- **Results and review** with filters (incorrect, unanswered, correct, bookmarked, marked), **history** with per-bank stats, light/dark/system theme.
+- **Storage:** SQLite (`expo-sqlite`) on Android, IndexedDB in the browser, behind one interface (`src/lib/db*.ts`).
 
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+## Develop (web preview in Chrome)
 
 ```bash
-npm run reset-project
+npm install          # also copies pdf.js into public/pdfjs
+npx expo start --web
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+Web keyboard shortcuts in sessions: `1–9` / `A–H` answer, `←` `→` move, `S` bookmark (practice), `M` mark for review (test).
 
-### Other setup steps
+Spreadsheets: columns like `No, Question, Option A … Option D, Answer, Explanation`. A sheet with only `No` + `Answer` is used as an answer key.
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+## Android APK (EAS cloud build, no Android Studio)
 
-## Learn more
+```bash
+npm i -g eas-cli
+eas login
+eas build:configure
+eas build -p android --profile preview     # APK
+eas build -p android --profile production  # AAB for Play Store
+```
 
-To learn more about developing your project with Expo, look at the following resources:
+Package: `com.amansagar.recall`. No extra Android permissions are requested; documents are picked through the system file picker.
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+## Limitations
 
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+- Scanned (image-only) PDFs are detected and rejected. There is no OCR.
+- PDF import currently works in the web build only. On Android, convert PDFs to DOCX/TXT for now.
