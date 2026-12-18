@@ -1,4 +1,4 @@
-export type Collection = 'banks' | 'attempts' | 'bookmarks' | 'settings';
+export type Collection = 'banks' | 'attempts' | 'bookmarks' | 'settings' | 'focusSessions';
 
 /** Minimal persistence interface shared by SQLite (native) and IndexedDB (web). */
 export type Db = {

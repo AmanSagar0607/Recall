@@ -1,16 +1,27 @@
 // Web implementation (IndexedDB). Native uses db.native.ts (SQLite).
 import type { Collection, Db } from './db-types';
 
-const COLLECTIONS: Collection[] = ['banks', 'attempts', 'bookmarks', 'settings'];
+const COLLECTIONS: Collection[] = ['banks', 'attempts', 'bookmarks', 'settings', 'focusSessions'];
 let dbPromise: Promise<IDBDatabase> | null = null;
 
 function open() {
   dbPromise ??= new Promise((resolve, reject) => {
-    const request = indexedDB.open('recall', 1);
+    const request = indexedDB.open('recall', 2) // v2 adds focusSessions; the upgrade only creates missing stores, so v1 data is kept;
     request.onupgradeneeded = () => {
       for (const c of COLLECTIONS) if (!request.result.objectStoreNames.contains(c)) request.result.createObjectStore(c);
     };
-    request.onsuccess = () => resolve(request.result);
+    // Another tab still has the older version open: it closes on 'versionchange' (below) once it runs this code.
+    request.onblocked = () => reject(new Error('Recall is open in another tab with older storage. Close or reload the other tab, then reload this one.'));
+    request.onsuccess = () => {
+      const database = request.result;
+      // A newer version of the app wants to upgrade storage: step aside and reload into the new version.
+      database.onversionchange = () => {
+        database.close();
+        dbPromise = null;
+        if (typeof location !== 'undefined') location.reload();
+      };
+      resolve(database);
+    };
     request.onerror = () => reject(request.error);
   });
   return dbPromise;

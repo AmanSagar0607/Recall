@@ -1,12 +1,13 @@
 import * as SQLite from 'expo-sqlite';
 import type { Collection, Db } from './db-types';
 
-const COLLECTIONS: Collection[] = ['banks', 'attempts', 'bookmarks', 'settings'];
+const COLLECTIONS: Collection[] = ['banks', 'attempts', 'bookmarks', 'settings', 'focusSessions'];
 let dbPromise: Promise<SQLite.SQLiteDatabase> | null = null;
 
 function open() {
   dbPromise ??= (async () => {
     const db = await SQLite.openDatabaseAsync('recall.db');
+    // CREATE TABLE IF NOT EXISTS doubles as the migration: new tables (focusSessions) appear, existing rows stay.
     await db.execAsync(
       'PRAGMA journal_mode = WAL;' +
         COLLECTIONS.map((c) => `CREATE TABLE IF NOT EXISTS ${c} (id TEXT PRIMARY KEY NOT NULL, data TEXT NOT NULL);`).join(''),

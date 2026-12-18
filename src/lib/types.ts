@@ -55,6 +55,40 @@ export type Settings = {
   defaultTestMinutes: number;
   defaultTestCount: number;
   shuffleTests: boolean;
+} & FocusSettings;
+
+/** Study focus timer preferences. Separate from mock-test timing. */
+export type FocusSettings = {
+  focusMinutes: number;
+  shortBreakMinutes: number;
+  longBreakMinutes: number;
+  focusRounds: number;
+  focusSound: boolean;
+  focusVibration: boolean;
+  focusAutoStart: boolean;
+  focusNotify: boolean;
+};
+
+export const defaultFocusSettings: FocusSettings = {
+  focusMinutes: 25,
+  shortBreakMinutes: 5,
+  longBreakMinutes: 15,
+  focusRounds: 4,
+  focusSound: true,
+  focusVibration: true,
+  focusAutoStart: false,
+  focusNotify: false,
+};
+
+/** A completed focus phase. Skipped or reset phases are never stored. */
+export type FocusSession = {
+  id: string;
+  startedAt: string;
+  endedAt: string;
+  minutes: number;
+  bankId: string | null;
+  bankTitle: string | null;
+  createdAt: string;
 };
 
 export const defaultSettings: Settings = {
@@ -62,4 +96,5 @@ export const defaultSettings: Settings = {
   defaultTestMinutes: 20,
   defaultTestCount: 20,
   shuffleTests: true,
+  ...defaultFocusSettings,
 };
