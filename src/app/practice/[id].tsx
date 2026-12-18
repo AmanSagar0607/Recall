@@ -10,6 +10,7 @@ import { useMemo, useState } from 'react';
 import { View } from 'react-native';
 
 import { OptionRow, useSessionKeys, type OptionState } from '@/components/session-ui';
+import { FocusPill } from '@/components/focus-ui';
 import { Screen, confirmAsync, useColors } from '@/components/ui';
 import { letter } from '@/lib/parse/core';
 import { formatMarks, scoreAnswers } from '@/lib/scoring';
@@ -87,9 +88,12 @@ export default function PracticeScreen() {
       subtitle={`Practice · ${formatMarks(summary.score)} marks so far`}
       back
       right={
-        <Button variant="ghost" size="icon" accessibilityLabel="Restart practice" onPress={restart}>
-          <RotateCcwIcon size={18} />
-        </Button>
+        <View className="flex-row items-center gap-1">
+          <FocusPill bankId={bank.id} />
+          <Button variant="ghost" size="icon" accessibilityLabel="Restart practice" onPress={restart}>
+            <RotateCcwIcon size={18} />
+          </Button>
+        </View>
       }
       footer={
         <View className="flex-row items-center gap-2">

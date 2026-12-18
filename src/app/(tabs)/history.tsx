@@ -5,12 +5,14 @@ import { Card } from 'panelui-native/components/card';
 import { Chip } from 'panelui-native/components/chip';
 import { EmptyState } from 'panelui-native/components/empty-state';
 import { Item } from 'panelui-native/components/item';
-import { ClockIcon } from 'panelui-native/icons';
+import { ClockIcon, TimerIcon } from 'panelui-native/icons';
 import { Text } from 'panelui-native/primitives/text';
 import { useState } from 'react';
 import { ScrollView, View } from 'react-native';
 
 import { Screen, SectionTitle, Stat, confirmAsync, relativeDate } from '@/components/ui';
+import { formatMinutes } from '@/lib/focus';
+import { useFocus } from '@/lib/focus-store';
 import { formatDuration, formatMarks } from '@/lib/scoring';
 import { bankStats } from '@/lib/session';
 import { useAppStore } from '@/lib/store';
@@ -18,6 +20,8 @@ import { useAppStore } from '@/lib/store';
 export default function History() {
   const { attempts, clearHistory } = useAppStore();
   const [bankFilter, setBankFilter] = useState<string | null>(null);
+  const { sessions: focusSessions } = useFocus();
+  const focusShown = bankFilter ? focusSessions.filter((f) => f.bankId === bankFilter) : focusSessions;
 
   const bankIds = [...new Map(attempts.map((a) => [a.bankId, a.bankTitle])).entries()];
   const shown = bankFilter ? attempts.filter((a) => a.bankId === bankFilter) : attempts;
@@ -96,6 +100,27 @@ export default function History() {
                 </Item>
               );
             })}
+          </View>
+        </>
+      )}
+      {focusShown.length > 0 && (
+        <>
+          <SectionTitle action={<Text size="xs" muted>{formatMinutes(focusShown.reduce((sum, f) => sum + f.minutes, 0))} total</Text>}>Focus sessions</SectionTitle>
+          <View className="gap-2">
+            {focusShown.slice(0, 50).map((f) => (
+              <Item key={f.id} variant="outline" size="sm" className="bg-card">
+                <Item.Media variant="icon">
+                  <TimerIcon size={18} />
+                </Item.Media>
+                <Item.Content>
+                  <Item.Title numberOfLines={1}>{f.bankTitle ?? 'Focus'}</Item.Title>
+                  <Item.Description>{relativeDate(f.startedAt)}</Item.Description>
+                </Item.Content>
+                <Item.Actions>
+                  <Text weight="semibold">{f.minutes} min</Text>
+                </Item.Actions>
+              </Item>
+            ))}
           </View>
         </>
       )}

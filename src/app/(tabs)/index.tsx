@@ -4,18 +4,23 @@ import { Button } from 'panelui-native/components/button';
 import { Card } from 'panelui-native/components/card';
 import { EmptyState } from 'panelui-native/components/empty-state';
 import { Item } from 'panelui-native/components/item';
+import { Kpi } from 'panelui-native/components/kpi';
 import { Progress } from 'panelui-native/components/progress';
 import { BookIcon, ChevronRightIcon, PlusIcon, TimerIcon } from 'panelui-native/icons';
 import { Text } from 'panelui-native/primitives/text';
 import { View } from 'react-native';
 
 import { Screen, SectionTitle, Stat, relativeDate } from '@/components/ui';
+import { focusTotals, formatClock, formatMinutes, PHASE_LABEL, remaining } from '@/lib/focus';
+import { useFocus } from '@/lib/focus-store';
 import { formatMarks } from '@/lib/scoring';
 import { bankStats, overallAccuracy, playable } from '@/lib/session';
 import { useAppStore } from '@/lib/store';
 
 export default function Dashboard() {
   const { banks, attempts } = useAppStore();
+  const focus = useFocus();
+  const focusTime = focusTotals(focus.sessions);
   const totalQuestions = banks.reduce((sum, b) => sum + b.questions.length, 0);
   const accuracy = overallAccuracy(attempts);
   const lastBank = banks.find((b) => b.id === attempts[0]?.bankId) ?? banks[0];
@@ -24,6 +29,7 @@ export default function Dashboard() {
   return (
     <Screen
       title="Recall"
+      wordmark
       subtitle={new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}
       right={
         <Button size="sm" startContent={<PlusIcon size={16} />} onPress={() => router.push('/import')}>
@@ -55,6 +61,33 @@ export default function Dashboard() {
           <Text size="sm" muted>
             {today ? `${today} session${today === 1 ? '' : 's'} today. Keep going.` : 'No sessions yet today.'}
           </Text>
+
+          <SectionTitle
+            action={
+              <Button variant="ghost" size="xs" startContent={<TimerIcon size={14} />} onPress={() => router.push('/focus')}>
+                {focus.state.status === 'idle' ? 'Open timer' : `${PHASE_LABEL[focus.state.phase]} ${formatClock(remaining(focus.state, focus.now))}`}
+              </Button>
+            }>
+            Focus
+          </SectionTitle>
+          <View className="flex-row gap-3">
+            <Kpi className="flex-1">
+              <Kpi.Header>
+                <Kpi.Title>Focus today</Kpi.Title>
+              </Kpi.Header>
+              <Kpi.Content>
+                <Kpi.Value>{formatMinutes(focusTime.today)}</Kpi.Value>
+              </Kpi.Content>
+            </Kpi>
+            <Kpi className="flex-1">
+              <Kpi.Header>
+                <Kpi.Title>Last 7 days</Kpi.Title>
+              </Kpi.Header>
+              <Kpi.Content>
+                <Kpi.Value>{formatMinutes(focusTime.week)}</Kpi.Value>
+              </Kpi.Content>
+            </Kpi>
+          </View>
 
           <SectionTitle
             action={

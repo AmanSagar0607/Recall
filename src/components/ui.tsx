@@ -40,11 +40,13 @@ type ScreenProps = {
   right?: ReactNode;
   footer?: ReactNode;
   scroll?: boolean;
+  /** Letter-spaced title, for the app name on the home screen. */
+  wordmark?: boolean;
   children: ReactNode;
 };
 
 /** Mobile screen shell: safe-area header, scrolling body, optional sticky footer. */
-export function Screen({ title, subtitle, back, right, footer, scroll = true, children }: ScreenProps) {
+export function Screen({ title, subtitle, back, right, footer, scroll = true, wordmark, children }: ScreenProps) {
   const insets = useSafeAreaInsets();
   const body = <View className="w-full max-w-[720px] gap-4 self-center px-5 pb-8 pt-2">{children}</View>;
   return (
@@ -62,9 +64,9 @@ export function Screen({ title, subtitle, back, right, footer, scroll = true, ch
           ) : (
             <View className="w-2" />
           )}
-          <View className="flex-1">
+          <View className={back ? 'flex-1' : 'flex-1 gap-1 py-3'}>
             {title ? (
-              <Text size={back ? 'lg' : '2xl'} weight="bold" numberOfLines={1} accessibilityRole="header">
+              <Text size={back ? 'lg' : '2xl'} weight="bold" numberOfLines={1} accessibilityRole="header" className={wordmark ? 'tracking-[0.14em]' : undefined}>
                 {title}
               </Text>
             ) : null}
