@@ -6,23 +6,30 @@ import { Switch } from 'panelui-native/components/switch';
 import { Tabs } from 'panelui-native/components/tabs';
 import { MinusIcon, PlusIcon, ShieldCheckIcon } from 'panelui-native/icons';
 import { Text } from 'panelui-native/primitives/text';
-import { Linking, View } from 'react-native';
+import { Linking, Platform, View } from 'react-native';
 
+import { FocusSettingsForm } from '@/components/focus-ui';
 import { Screen, SectionTitle, confirmAsync } from '@/components/ui';
+import { useFocus } from '@/lib/focus-store';
 import { useAppStore } from '@/lib/store';
 import type { ThemePreference } from '@/lib/types';
 
 export default function Settings() {
   const { settings, updateSettings, resetAll, engine, banks, attempts } = useAppStore();
+  const focus = useFocus();
 
   const onReset = async () => {
     const ok = await confirmAsync(
       'Delete all data?',
-      `This permanently deletes ${banks.length} question bank(s), ${attempts.length} result(s), bookmarks and settings from this device. It cannot be undone.`,
+      `This permanently deletes ${banks.length} question bank(s), ${attempts.length} result(s), bookmarks, focus sessions and settings from this device. It cannot be undone.`,
       'Delete everything',
       true,
     );
-    if (ok) await resetAll();
+    if (ok) {
+      await resetAll();
+      await focus.clearSessions();
+      focus.reset();
+    }
   };
 
   return (
@@ -51,6 +58,13 @@ export default function Settings() {
         </Card.Content>
       </Card>
 
+      <SectionTitle>Focus timer</SectionTitle>
+      <Card>
+        <Card.Content className="pt-6">
+          <FocusSettingsForm />
+        </Card.Content>
+      </Card>
+
       <SectionTitle>Privacy & data</SectionTitle>
       <Item variant="outline" className="bg-card">
         <Item.Media variant="icon">
@@ -68,12 +82,19 @@ export default function Settings() {
       </Button>
 
       <View className="mt-6 items-center gap-1">
-        <Text size="sm" weight="medium">
-          Created by Aman Sagar
+        <Text size="sm" muted>
+          Created by{' '}
+          <Text
+            size="sm"
+            weight="semibold"
+            className="text-foreground underline"
+            role="link"
+            {...({ href: 'https://amansagar.in', hrefAttrs: { target: '_blank', rel: 'noopener' } } as object)}
+            accessibilityLabel="Aman Sagar, opens amansagar.in"
+            onPress={Platform.OS === 'web' ? undefined : () => Linking.openURL('https://amansagar.in')}>
+            Aman Sagar
+          </Text>
         </Text>
-        <Button variant="ghost" size="sm" accessibilityRole="link" accessibilityLabel="Open amansagar.in" onPress={() => Linking.openURL('https://amansagar.in')}>
-          amansagar.in
-        </Button>
         <Text size="xs" muted>
           Recall {Constants.expoConfig?.version ?? ''}
         </Text>
