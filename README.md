@@ -8,6 +8,12 @@ Import your own study materials, turn them into practice questions, take mock te
 
 > Your questions. Your progress. Your device.
 
+## 🎨 Design & App Preview
+
+Explore the app design and visual direction:
+
+[View Recall App Design](https://chatgpt.com/s/m_6b2512ad9c6481918e01ffb642581486)
+
 ## ✨ Vision
 
 Recall aims to make personal exam preparation simple, private, and accessible.
