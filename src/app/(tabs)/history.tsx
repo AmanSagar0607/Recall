@@ -10,6 +10,8 @@ import { Text } from 'panelui-native/primitives/text';
 import { useState } from 'react';
 import { ScrollView, View } from 'react-native';
 
+import { Stagger } from '@/components/motion';
+import { TrendChart } from '@/components/trend-chart';
 import { Screen, SectionTitle, Stat, confirmAsync, relativeDate } from '@/components/ui';
 import { formatMinutes } from '@/lib/focus';
 import { useFocus } from '@/lib/focus-store';
@@ -35,6 +37,7 @@ export default function History() {
 
   return (
     <Screen
+      tabbed
       title="History"
       subtitle={`${attempts.length} session${attempts.length === 1 ? '' : 's'}`}
       right={
@@ -69,12 +72,25 @@ export default function History() {
 
           {bankFilter && <BankSummary bankId={bankFilter} />}
 
+          {shown.length >= 2 && (
+            <Card>
+              <Card.Header>
+                <Card.Title size="base">Score trend</Card.Title>
+                <Card.Description>{`Last ${Math.min(shown.length, 12)} sessions, % of marks`}</Card.Description>
+              </Card.Header>
+              <Card.Content>
+                <TrendChart points={shown.slice(0, 12).reverse().map((a) => (a.maxScore ? Math.round((a.score / a.maxScore) * 100) : 0))} />
+              </Card.Content>
+            </Card>
+          )}
+
           <SectionTitle>Sessions</SectionTitle>
           <View className="gap-2">
-            {shown.map((a) => {
+            {shown.map((a, n) => {
               const percent = a.maxScore ? Math.round((a.score / a.maxScore) * 100) : 0;
               return (
-                <Item key={a.id} variant="outline" size="sm" className="bg-card" onPress={() => router.push({ pathname: '/results/[id]', params: { id: a.id } })}>
+                <Stagger key={a.id} index={n}>
+                <Item variant="outline" size="sm" className="bg-card" onPress={() => router.push({ pathname: '/results/[id]', params: { id: a.id } })}>
                   <Item.Content>
                     <View className="flex-row items-center gap-2">
                       <Badge size="xs" variant={a.mode === 'test' ? 'info' : 'secondary'}>
@@ -98,6 +114,7 @@ export default function History() {
                     </Text>
                   </Item.Actions>
                 </Item>
+                </Stagger>
               );
             })}
           </View>

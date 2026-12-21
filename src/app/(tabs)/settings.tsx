@@ -35,7 +35,7 @@ export default function Settings() {
   };
 
   return (
-    <Screen title="Settings">
+    <Screen title="Settings" tabbed>
       <SectionTitle>Profile</SectionTitle>
       <Card>
         <Card.Content className="gap-4 pt-6">

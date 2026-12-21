@@ -7,6 +7,7 @@ import { BookIcon, ChevronRightIcon, PlusIcon } from 'panelui-native/icons';
 import { Text } from 'panelui-native/primitives/text';
 import { View } from 'react-native';
 
+import { Stagger } from '@/components/motion';
 import { Screen } from '@/components/ui';
 import { bankStats, playable } from '@/lib/session';
 import { useAppStore } from '@/lib/store';
@@ -16,6 +17,7 @@ export default function Library() {
 
   return (
     <Screen
+      tabbed
       title="Library"
       subtitle={`${banks.length} question bank${banks.length === 1 ? '' : 's'}`}
       right={
@@ -38,12 +40,13 @@ export default function Library() {
         </EmptyState>
       ) : (
         <View className="gap-3">
-          {banks.map((bank) => {
+          {banks.map((bank, n) => {
             const ready = playable(bank).length;
             const pending = bank.questions.length - ready;
             const stats = bankStats(bank.id, attempts);
             return (
-              <Item key={bank.id} variant="outline" className="bg-card" onPress={() => router.push({ pathname: '/bank/[id]', params: { id: bank.id } })}>
+              <Stagger key={bank.id} index={n}>
+              <Item variant="outline" className="bg-card" onPress={() => router.push({ pathname: '/bank/[id]', params: { id: bank.id } })}>
                 <Item.Media variant="icon">
                   <Text weight="bold" className="text-primary">
                     {bank.title.trim().charAt(0).toUpperCase() || '?'}
@@ -66,6 +69,7 @@ export default function Library() {
                   <ChevronRightIcon size={18} />
                 </Item.Actions>
               </Item>
+              </Stagger>
             );
           })}
         </View>

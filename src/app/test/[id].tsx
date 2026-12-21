@@ -11,6 +11,7 @@ import { Text } from 'panelui-native/primitives/text';
 import { useEffect, useRef, useState } from 'react';
 import { Platform, Pressable, View } from 'react-native';
 
+import { ScaleOnPress } from '@/components/motion';
 import { OptionRow, useSessionKeys } from '@/components/session-ui';
 import { Screen, SectionTitle } from '@/components/ui';
 import { buildAttempt, playable, shuffle } from '@/lib/session';
@@ -133,19 +134,19 @@ export default function TestScreen() {
         )}
       </View>
 
-      <SectionTitle>Question palette</SectionTitle>
+      <SectionTitle>{`Question grid · ${answeredCount}/${questions.length} answered`}</SectionTitle>
       <View className="flex-row flex-wrap gap-2">
         {questions.map((_, i) => {
           const isAnswered = selected[i] !== null;
           const isMarked = marked[i];
           const current = i === index;
           return (
+            <ScaleOnPress key={i}>
             <Pressable
-              key={i}
               onPress={() => setIndex(i)}
               accessibilityRole="button"
               accessibilityLabel={`Question ${i + 1}${isAnswered ? ', answered' : ', not answered'}${isMarked ? ', marked for review' : ''}`}
-              className={`h-11 w-11 items-center justify-center rounded-lg border ${isAnswered ? 'border-primary bg-primary' : 'border-border bg-card'} ${isMarked ? 'border-2 border-dashed border-warning' : ''} ${current ? 'outline-2 outline-ring' : ''} focus-visible:outline-2 focus-visible:outline-ring`}>
+              className={`h-12 w-12 items-center justify-center rounded-xl border ${isAnswered ? 'border-primary bg-primary' : 'border-border bg-card'} ${isMarked ? 'border-2 border-dashed border-warning' : ''} ${current ? 'border-2 border-foreground' : ''} focus-visible:outline-2 focus-visible:outline-ring`}>
               <Text size="sm" weight="semibold" className={isAnswered ? 'text-primary-foreground' : ''}>
                 {i + 1}
               </Text>
@@ -155,6 +156,7 @@ export default function TestScreen() {
                 </Text>
               ) : null}
             </Pressable>
+            </ScaleOnPress>
           );
         })}
       </View>

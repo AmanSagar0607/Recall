@@ -44,11 +44,13 @@ type ScreenProps = {
   scroll?: boolean;
   /** Letter-spaced title, for the app name on the home screen. */
   wordmark?: boolean;
+  /** Adds bottom padding so content clears the floating tab bar. */
+  tabbed?: boolean;
   children: ReactNode;
 };
 
 /** Mobile screen shell: safe-area header, scrolling body, optional sticky footer. */
-export function Screen({ title, subtitle, back, right, footer, scroll = true, wordmark, children }: ScreenProps) {
+export function Screen({ title, subtitle, back, right, footer, scroll = true, wordmark, tabbed, children }: ScreenProps) {
   const insets = useSafeAreaInsets();
   const body = <View className="w-full max-w-[720px] gap-4 self-center px-5 pb-8 pt-2">{children}</View>;
   return (
@@ -82,7 +84,7 @@ export function Screen({ title, subtitle, back, right, footer, scroll = true, wo
         </View>
       )}
       {scroll ? (
-        <ScrollView className="flex-1" contentContainerClassName="grow" keyboardShouldPersistTaps="handled">
+        <ScrollView className="flex-1" contentContainerStyle={{ flexGrow: 1, paddingBottom: tabbed && Platform.OS !== 'web' ? 64 + insets.bottom + 16 : 0 }} keyboardShouldPersistTaps="handled">
           {body}
         </ScrollView>
       ) : (

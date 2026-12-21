@@ -90,6 +90,11 @@ export default function ResultsScreen() {
           <Text size="sm" muted className="text-center">
             {`accuracy ${s.accuracy}% · time ${formatDuration(attempt.durationSeconds)}${attempt.timeLimitSeconds ? ` of ${formatDuration(attempt.timeLimitSeconds)}` : ''}`}
           </Text>
+          {bankExists && s.incorrect > 0 && (
+            <Button className="mt-2 w-full" variant="outline" onPress={() => router.replace({ pathname: '/practice/[id]', params: { id: attempt.bankId, attempt: attempt.id } })}>
+              {`Retry wrong only (${s.incorrect})`}
+            </Button>
+          )}
         </Card.Content>
       </Card>
 

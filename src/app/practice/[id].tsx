@@ -14,16 +14,24 @@ import { FocusPill } from '@/components/focus-ui';
 import { Screen, confirmAsync, useColors } from '@/components/ui';
 import { letter } from '@/lib/parse/core';
 import { formatMarks, scoreAnswers } from '@/lib/scoring';
-import { buildAttempt, selectQuestions, type PracticeScope } from '@/lib/session';
+import { buildAttempt, playable, selectQuestions, type PracticeScope } from '@/lib/session';
 import { useAppStore, useBank } from '@/lib/store';
 
 export default function PracticeScreen() {
-  const { id, scope = 'all' } = useLocalSearchParams<{ id: string; scope?: PracticeScope }>();
+  const { id, scope = 'all', attempt: retryOf } = useLocalSearchParams<{ id: string; scope?: PracticeScope; attempt?: string }>();
   const bank = useBank(id);
   const { bookmarks, attempts, toggleBookmark, addAttempt } = useAppStore();
   const colors = useColors();
   // Freeze the question set when the session starts so bookmarking/answering doesn't reshuffle it.
-  const [questions] = useState(() => (bank ? selectQuestions(bank, scope, bookmarks, attempts) : []));
+  const [questions] = useState(() => {
+    if (!bank) return [];
+    if (retryOf) {
+      // "Retry wrong only": the questions answered incorrectly in that attempt.
+      const wrong = new Set(attempts.find((a) => a.id === retryOf)?.items.filter((i) => i.selected !== null && i.selected !== i.correctIndex).map((i) => i.questionId));
+      return playable(bank).filter((q) => wrong.has(q.id));
+    }
+    return selectQuestions(bank, scope, bookmarks, attempts);
+  });
   const [index, setIndex] = useState(0);
   const [selected, setSelected] = useState<(number | null)[]>(() => questions.map(() => null));
   const [startedAt, setStartedAt] = useState(() => Date.now());

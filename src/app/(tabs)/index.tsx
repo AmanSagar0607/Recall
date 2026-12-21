@@ -9,6 +9,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Pressable, View } from 'react-native';
 
 import { Avatar } from '@/components/avatar';
+import { ScaleOnPress, Stagger } from '@/components/motion';
 import { Screen, SectionTitle, Stat, relativeDate } from '@/components/ui';
 import { focusTotals, formatClock, formatMinutes, PHASE_LABEL, remaining } from '@/lib/focus';
 import { useFocus } from '@/lib/focus-store';
@@ -30,6 +31,7 @@ export default function Dashboard() {
 
   return (
     <Screen
+      tabbed
       title="Recall"
       wordmark
       subtitle={`${settings.name ? `Hi, ${settings.name} · ` : ''}${new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}`}
@@ -109,7 +111,7 @@ export default function Dashboard() {
           {attempts.length ? (
             <Item.Group className="overflow-hidden rounded-2xl border border-border bg-card">
               {attempts.slice(0, 4).map((a, i) => (
-                <View key={a.id}>
+                <Stagger key={a.id} index={i}>
                   {i > 0 && <Item.Separator />}
                   <Item onPress={() => router.push({ pathname: '/results/[id]', params: { id: a.id } })}>
                     <Item.Content>
@@ -124,7 +126,7 @@ export default function Dashboard() {
                       </Text>
                     </Item.Actions>
                   </Item>
-                </View>
+                </Stagger>
               ))}
             </Item.Group>
           ) : (
@@ -179,16 +181,19 @@ export default function Dashboard() {
           </View>
         )}
         <View className="flex-row gap-3">
+          <ScaleOnPress className="flex-1">
           <Button
-            className="h-14 flex-1 rounded-2xl bg-white"
+            className="h-14 rounded-2xl bg-white"
             disabled={!ready}
             onPress={() => router.push({ pathname: '/practice/[id]', params: { id: bank.id } })}>
             <Text weight="semibold" className="text-[#3B46B5]">
               Practice
             </Text>
           </Button>
+          </ScaleOnPress>
+          <ScaleOnPress className="flex-1">
           <Button
-            className="h-14 flex-1 rounded-2xl border border-white/40 bg-white/15"
+            className="h-14 rounded-2xl border border-white/40 bg-white/15"
             disabled={!ready}
             startContent={<TimerIcon size={16} color="#fff" />}
             onPress={() => router.push({ pathname: '/bank/[id]', params: { id: bank.id, test: '1' } })}>
@@ -196,6 +201,7 @@ export default function Dashboard() {
               Mock test
             </Text>
           </Button>
+          </ScaleOnPress>
         </View>
       </LinearGradient>
     );

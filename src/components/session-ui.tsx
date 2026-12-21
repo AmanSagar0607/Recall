@@ -4,6 +4,7 @@ import { Text } from 'panelui-native/primitives/text';
 import { useEffect, useEffectEvent } from 'react';
 import { Platform, View } from 'react-native';
 
+import { ScaleOnPress } from '@/components/motion';
 import { letter } from '@/lib/parse/core';
 
 export type OptionState = 'idle' | 'selected' | 'correct' | 'wrong' | 'answer' | 'dimmed';
@@ -28,6 +29,7 @@ const TAG: Partial<Record<OptionState, string>> = {
 export function OptionRow({ index, text, state, onPress, disabled }: { index: number; text: string; state: OptionState; onPress?: () => void; disabled?: boolean }) {
   const tag = TAG[state];
   return (
+    <ScaleOnPress disabled={disabled || !onPress}>
     <Item
       variant="outline"
       className={`${ROW[state]} focus-visible:outline-2 focus-visible:outline-ring`}
@@ -58,6 +60,7 @@ export function OptionRow({ index, text, state, onPress, disabled }: { index: nu
         ) : null}
       </Item.Content>
     </Item>
+    </ScaleOnPress>
   );
 }
 
