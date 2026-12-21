@@ -27,6 +27,8 @@ const MIME_TO_FORMAT: Record<string, FileFormat> = {
 
 export class ImportError extends Error {}
 
+export const MAX_FILE_BYTES = 10 * 1024 * 1024; // 10 MB
+
 export function detectFormat(name: string, mimeType?: string | null): FileFormat {
   const ext = name.split('.').pop()?.toLowerCase() ?? '';
   if ((SUPPORTED_EXTENSIONS as readonly string[]).includes(ext)) return ext as FileFormat;
@@ -109,7 +111,9 @@ type PdfJs = {
 
 // pdf.js is served as a static file (public/pdfjs, copied by scripts/copy-pdfjs.js) and loaded at runtime,
 // keeping it out of the Metro bundle. Nothing leaves the device.
-const runtimeImport = new Function('url', 'return import(url)') as (url: string) => Promise<PdfJs>;
+// Built lazily and only on web: Hermes (Android) cannot compile `import()` at runtime, and creating this
+// at module load threw a SyntaxError that crashed the app as soon as the Import screen opened.
+const runtimeImport = (url: string) => (new Function('url', 'return import(url)') as (url: string) => Promise<PdfJs>)(url);
 
 async function pdfText(bytes: ArrayBuffer) {
   if (Platform.OS !== 'web') {
@@ -155,6 +159,7 @@ async function pdfText(bytes: ArrayBuffer) {
 export async function parseFile(name: string, mimeType: string | null | undefined, bytes: ArrayBuffer): Promise<ParseResult> {
   const format = detectFormat(name, mimeType);
   if (!bytes.byteLength) throw new ImportError('This file is empty.');
+  if (bytes.byteLength > MAX_FILE_BYTES) throw new ImportError('This file is larger than 10 MB. Split it into smaller files and import them one at a time.');
   switch (format) {
     case 'txt':
       return ensureQuestions(parseText(decodeText(bytes)), 'text file');

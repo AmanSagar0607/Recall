@@ -17,7 +17,7 @@ import { View } from 'react-native';
 import { QuestionEditor } from '@/components/question-editor';
 import { Screen, confirmAsync } from '@/components/ui';
 import { letter, uid, type Issue, type ParsedQuestion, type ParseResult } from '@/lib/parse/core';
-import { PICKER_TYPES, parseFile, parsePastedText, readPickedFile } from '@/lib/parse/files';
+import { MAX_FILE_BYTES, PICKER_TYPES, parseFile, parsePastedText, readPickedFile } from '@/lib/parse/files';
 import { useAppStore } from '@/lib/store';
 import { cleanQuestion, validateQuestion } from '@/lib/validate';
 
@@ -55,6 +55,10 @@ export default function ImportScreen() {
     const picked = await DocumentPicker.getDocumentAsync({ type: PICKER_TYPES, copyToCacheDirectory: true, multiple: false });
     if (picked.canceled || !picked.assets[0]) return;
     const asset = picked.assets[0];
+    if (asset.size != null && asset.size > MAX_FILE_BYTES) {
+      setError('This file is larger than 10 MB. Split it into smaller files and import them one at a time.');
+      return;
+    }
     setPhase('parsing');
     try {
       const bytes = await readPickedFile(asset);

@@ -5,9 +5,10 @@ export default function AppTabs() {
   const colors = useColors();
   return (
     <NativeTabs
-      backgroundColor={colors.background}
-      indicatorColor={colors.border}
-      labelStyle={{ selected: { color: colors.foreground } }}>
+      backgroundColor={colors.surface}
+      indicatorColor={colors.primary + '26'}
+      iconColor={{ default: colors.muted, selected: colors.primary }}
+      labelStyle={{ default: { color: colors.muted }, selected: { color: colors.primary } }}>
       <NativeTabs.Trigger name="index">
         <NativeTabs.Trigger.Label>Home</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf="house" md="home" />

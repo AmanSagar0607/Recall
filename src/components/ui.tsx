@@ -9,7 +9,7 @@ import { useCSSVariable } from 'uniwind';
 
 /** Raw theme colours, for the few props that need a colour string instead of a className. */
 export function useColors() {
-  const [foreground, muted, primary, onPrimary, success, destructive, warning, border, background] = useCSSVariable([
+  const [foreground, muted, primary, onPrimary, success, destructive, warning, border, background, surface] = useCSSVariable([
     '--color-foreground',
     '--color-muted-foreground',
     '--color-primary',
@@ -19,6 +19,7 @@ export function useColors() {
     '--color-warning',
     '--color-border',
     '--color-background',
+    '--color-surface',
   ]) as (string | undefined)[];
   return {
     foreground: foreground ?? '#111',
@@ -30,6 +31,7 @@ export function useColors() {
     warning: warning ?? '#a86200',
     border: border ?? '#e2e5ea',
     background: background ?? '#fff',
+    surface: surface ?? '#fbfaf8',
   };
 }
 

@@ -5,11 +5,11 @@ import { Button } from 'panelui-native/components/button';
 import { Card } from 'panelui-native/components/card';
 import { Chip } from 'panelui-native/components/chip';
 import { EmptyState } from 'panelui-native/components/empty-state';
-import { Progress } from 'panelui-native/components/progress';
 import { Text } from 'panelui-native/primitives/text';
 import { useState } from 'react';
 import { ScrollView, View } from 'react-native';
 
+import { ScoreRing } from '@/components/score-ring';
 import { OptionRow, type OptionState } from '@/components/session-ui';
 import { Screen, SectionTitle, Stat, relativeDate } from '@/components/ui';
 import { formatDuration, formatMarks, scoreAnswers } from '@/lib/scoring';
@@ -82,17 +82,13 @@ export default function ResultsScreen() {
       )}
 
       <Card>
-        <Card.Content className="gap-3 pt-6">
-          <Text size="xs" muted className="uppercase tracking-widest">
-            Total marks
+        <Card.Content className="items-center gap-4 pt-6">
+          <ScoreRing percent={percent} label={`${percent}%`} caption="score" />
+          <Text size="2xl" weight="bold" className={s.score < 0 ? 'text-destructive-foreground' : ''}>
+            {`${formatMarks(s.score)} / ${s.maxScore} marks`}
           </Text>
-          <Text size="3xl" weight="bold" className={s.score < 0 ? 'text-destructive-foreground' : ''}>
-            {`${formatMarks(s.score)} / ${s.maxScore}`}
-          </Text>
-          {/* RingChart's pressable SVG arcs log responder warnings on web, so a Progress bar shows the ratio. */}
-          <Progress value={Math.max(0, percent)} size="md" accessibilityLabel={`Score ${percent} percent`} />
-          <Text size="sm" muted>
-            {`${percent}% · accuracy ${s.accuracy}% · time ${formatDuration(attempt.durationSeconds)}${attempt.timeLimitSeconds ? ` of ${formatDuration(attempt.timeLimitSeconds)}` : ''}`}
+          <Text size="sm" muted className="text-center">
+            {`accuracy ${s.accuracy}% · time ${formatDuration(attempt.durationSeconds)}${attempt.timeLimitSeconds ? ` of ${formatDuration(attempt.timeLimitSeconds)}` : ''}`}
           </Text>
         </Card.Content>
       </Card>

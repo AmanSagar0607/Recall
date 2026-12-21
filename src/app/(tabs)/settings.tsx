@@ -1,6 +1,7 @@
 import Constants from 'expo-constants';
 import { Button } from 'panelui-native/components/button';
 import { Card } from 'panelui-native/components/card';
+import { Input } from 'panelui-native/components/input';
 import { Item } from 'panelui-native/components/item';
 import { Switch } from 'panelui-native/components/switch';
 import { Tabs } from 'panelui-native/components/tabs';
@@ -8,6 +9,7 @@ import { MinusIcon, PlusIcon, ShieldCheckIcon } from 'panelui-native/icons';
 import { Text } from 'panelui-native/primitives/text';
 import { Linking, Platform, View } from 'react-native';
 
+import { AvatarPicker } from '@/components/avatar';
 import { FocusSettingsForm } from '@/components/focus-ui';
 import { Screen, SectionTitle, confirmAsync } from '@/components/ui';
 import { useFocus } from '@/lib/focus-store';
@@ -34,6 +36,14 @@ export default function Settings() {
 
   return (
     <Screen title="Settings">
+      <SectionTitle>Profile</SectionTitle>
+      <Card>
+        <Card.Content className="gap-4 pt-6">
+          <Input label="Your first name" value={settings.name} onChangeText={(v) => updateSettings({ name: v })} autoCapitalize="words" maxLength={30} />
+          <AvatarPicker value={settings.avatar} name={settings.name} onChange={(i) => updateSettings({ avatar: i })} />
+        </Card.Content>
+      </Card>
+
       <SectionTitle>Appearance</SectionTitle>
       <Tabs variant="segmented" defaultValue={settings.theme} value={settings.theme} onValueChange={(v) => updateSettings({ theme: v as ThemePreference })}>
         <Tabs.List>

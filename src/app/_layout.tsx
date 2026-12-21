@@ -1,5 +1,6 @@
 import '../global.css';
 
+import { Geist_400Regular, Geist_500Medium, Geist_600SemiBold, Geist_700Bold, useFonts } from '@expo-google-fonts/geist';
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
@@ -27,6 +28,7 @@ export default function RootLayout() {
 
 function ThemedNavigation() {
   const { ready, error, settings } = useAppStore();
+  const [fontsLoaded, fontError] = useFonts({ Geist_400Regular, Geist_500Medium, Geist_600SemiBold, Geist_700Bold });
   const { setTheme } = usePanelTheme();
   const { mode } = useThemeMode();
   const [background, card, text, border, primary] = useCSSVariable([
@@ -42,10 +44,10 @@ function ThemedNavigation() {
   }, [ready, settings.theme, setTheme]);
 
   useEffect(() => {
-    if (ready) SplashScreen.hideAsync();
-  }, [ready]);
+    if (ready && (fontsLoaded || fontError)) SplashScreen.hideAsync();
+  }, [ready, fontsLoaded, fontError]);
 
-  if (!ready) return null;
+  if (!ready || !(fontsLoaded || fontError)) return null;
   if (error) {
     return (
       <View className="flex-1 items-center justify-center gap-2 bg-background p-8">
@@ -66,9 +68,14 @@ function ThemedNavigation() {
       <StatusBar style={mode === 'dark' ? 'light' : 'dark'} />
       <FocusProvider>
         <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: background } }}>
-          <Stack.Screen name="(tabs)" />
-          <Stack.Screen name="import" options={{ presentation: 'modal' }} />
-          <Stack.Screen name="focus" />
+          <Stack.Protected guard={!settings.onboarded}>
+            <Stack.Screen name="welcome" />
+          </Stack.Protected>
+          <Stack.Protected guard={settings.onboarded}>
+            <Stack.Screen name="(tabs)" />
+            <Stack.Screen name="import" options={{ presentation: 'modal' }} />
+            <Stack.Screen name="focus" />
+          </Stack.Protected>
         </Stack>
       </FocusProvider>
     </ThemeProvider>

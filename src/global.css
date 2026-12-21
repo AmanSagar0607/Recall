@@ -5,68 +5,104 @@
 @source '../node_modules/panelui-native/src';
 @source './';
 
-/* Recall gray theme: a neutral zinc ramp over Panel UI's tokens. Status colours (success/destructive/warning)
-   are kept for answer states only, and always paired with an icon or label. */
+/* Recall theme: warm-gray surfaces with one indigo accent. Semantic green/amber/red are kept for
+   answer states only, and always paired with an icon or label. Tokens mirror src/constants/tokens.ts. */
 @layer theme {
   :root {
     @variant light {
-      --color-background: #fafafa;
-      --color-foreground: #18181b;
+      --color-background: #f4f3f0;
+      --color-foreground: #1d1b17;
       --color-card: #ffffff;
-      --color-card-foreground: #18181b;
-      --color-popover: #ffffff;
-      --color-popover-foreground: #18181b;
-      --color-primary: #27272a;
-      --color-primary-foreground: #fafafa;
-      --color-secondary: #f0f0f1;
-      --color-secondary-foreground: #18181b;
-      --color-muted: #f0f0f1;
-      --color-muted-foreground: #52525b;
-      --color-accent: #ececee;
-      --color-accent-foreground: #18181b;
-      --color-border: #e4e4e7;
-      --color-input: #d4d4d8;
-      --color-ring: #71717a;
-      --color-surface: #f4f4f5;
-      --color-surface-secondary: #ececee;
-      --color-surface-tertiary: #e4e4e7;
-      --color-inset: #f4f4f5;
-      --color-success-foreground: #047857;
-      --color-destructive-foreground: #b91c1c;
-      --color-warning-foreground: #a16207;
+      --color-card-foreground: #1d1b17;
+      --color-popover: #fbfaf8;
+      --color-popover-foreground: #1d1b17;
+      --color-primary: #4a56d1;
+      --color-primary-foreground: #ffffff;
+      --color-secondary: #e9e7e2;
+      --color-secondary-foreground: #1d1b17;
+      --color-muted: #e9e7e2;
+      --color-muted-foreground: #6b665e;
+      --color-accent: #e9e7e2;
+      --color-accent-foreground: #1d1b17;
+      --color-border: rgba(30, 26, 18, 0.09);
+      --color-input: rgba(30, 26, 18, 0.18);
+      --color-ring: #4a56d1;
+      --color-surface: #fbfaf8;
+      --color-surface-secondary: #e9e7e2;
+      --color-surface-tertiary: #dfdcd6;
+      --color-inset: #efede8;
+      --color-success: #2a7a55;
+      --color-success-foreground: #2a7a55;
+      --color-success-soft: rgba(42, 122, 85, 0.11);
+      --color-success-subtle: rgba(42, 122, 85, 0.09);
+      --color-warning: #b26a14;
+      --color-warning-foreground: #97590c;
+      --color-warning-soft: rgba(178, 106, 20, 0.13);
+      --color-warning-subtle: rgba(178, 106, 20, 0.1);
+      --color-destructive: #b93f39;
+      --color-destructive-foreground: #b93f39;
+      --color-destructive-soft: rgba(185, 63, 57, 0.1);
+      --color-destructive-subtle: rgba(185, 63, 57, 0.08);
     }
     @variant dark {
-      --color-background: #0e0e10;
-      --color-foreground: #f4f4f5;
-      --color-card: #18181b;
-      --color-card-foreground: #f4f4f5;
-      --color-popover: #1c1c1f;
-      --color-popover-foreground: #f4f4f5;
-      --color-primary: #e4e4e7;
-      --color-primary-foreground: #18181b;
-      --color-secondary: #27272a;
-      --color-secondary-foreground: #f4f4f5;
-      --color-muted: #27272a;
-      --color-muted-foreground: #a1a1aa;
-      --color-accent: #2c2c30;
-      --color-accent-foreground: #f4f4f5;
-      --color-border: #2a2a2e;
-      --color-input: #3f3f46;
-      --color-ring: #a1a1aa;
-      --color-surface: #141416;
-      --color-surface-secondary: #1c1c1f;
-      --color-surface-tertiary: #27272a;
-      --color-inset: #141416;
-      --color-success-foreground: #6ee7b7;
-      --color-destructive-foreground: #fca5a5;
-      --color-warning-foreground: #fcd34d;
+      --color-background: #121211;
+      --color-foreground: #f2f0eb;
+      --color-card: #212120;
+      --color-card-foreground: #f2f0eb;
+      --color-popover: #1a1a18;
+      --color-popover-foreground: #f2f0eb;
+      --color-primary: #5762e4;
+      --color-primary-foreground: #ffffff;
+      --color-secondary: #2d2d2a;
+      --color-secondary-foreground: #f2f0eb;
+      --color-muted: #2d2d2a;
+      --color-muted-foreground: #948f86;
+      --color-accent: #2d2d2a;
+      --color-accent-foreground: #f2f0eb;
+      --color-border: rgba(255, 248, 235, 0.08);
+      --color-input: rgba(255, 248, 235, 0.17);
+      --color-ring: #9ca5ff;
+      --color-surface: #1a1a18;
+      --color-surface-secondary: #2d2d2a;
+      --color-surface-tertiary: #3a3a36;
+      --color-inset: #1a1a18;
+      --color-success: #74cfa0;
+      --color-success-foreground: #74cfa0;
+      --color-success-soft: rgba(116, 207, 160, 0.13);
+      --color-success-subtle: rgba(116, 207, 160, 0.1);
+      --color-warning: #e6b566;
+      --color-warning-foreground: #e6b566;
+      --color-warning-soft: rgba(230, 181, 102, 0.14);
+      --color-warning-subtle: rgba(230, 181, 102, 0.1);
+      --color-destructive: #f3918a;
+      --color-destructive-foreground: #f3918a;
+      --color-destructive-soft: rgba(243, 145, 138, 0.13);
+      --color-destructive-subtle: rgba(243, 145, 138, 0.1);
     }
+  }
+}
+
+/* Shape: 10 / 14 / 18 / 24 / 28 */
+@layer theme {
+  :root {
+    --radius-sm: 10px;
+    --radius-md: 14px;
+    --radius-lg: 14px;
+    --radius-xl: 18px;
+    --radius-2xl: 24px;
+    --radius-3xl: 28px;
+
+    /* Geist, one registered face per weight (loaded in _layout.tsx). Defining these maps font-* weight classes to families. */
+    --font-normal: Geist_400Regular;
+    --font-medium: Geist_500Medium;
+    --font-semibold: Geist_600SemiBold;
+    --font-bold: Geist_700Bold;
   }
 }
 
 :root {
   --font-display:
-    Spline Sans, Inter, ui-sans-serif, system-ui, sans-serif, Apple Color Emoji, Segoe UI Emoji,
+    Geist, Inter, ui-sans-serif, system-ui, sans-serif, Apple Color Emoji, Segoe UI Emoji,
     Segoe UI Symbol, Noto Color Emoji;
   --font-mono:
     ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace;

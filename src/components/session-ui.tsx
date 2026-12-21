@@ -9,12 +9,12 @@ import { letter } from '@/lib/parse/core';
 export type OptionState = 'idle' | 'selected' | 'correct' | 'wrong' | 'answer' | 'dimmed';
 
 const ROW: Record<OptionState, string> = {
-  idle: 'bg-card',
-  selected: 'border-2 border-foreground bg-secondary',
-  correct: 'border-2 border-success bg-success-soft',
-  wrong: 'border-2 border-destructive bg-destructive-soft',
-  answer: 'border-2 border-dashed border-success bg-card',
-  dimmed: 'bg-card opacity-60',
+  idle: 'min-h-[68px] rounded-2xl bg-card',
+  selected: 'min-h-[68px] rounded-2xl border-2 border-primary bg-primary/10',
+  correct: 'min-h-[68px] rounded-2xl border-2 border-success bg-success-soft',
+  wrong: 'min-h-[68px] rounded-2xl border-2 border-destructive bg-destructive-soft',
+  answer: 'min-h-[68px] rounded-2xl border-2 border-dashed border-success bg-card',
+  dimmed: 'min-h-[68px] rounded-2xl bg-card opacity-60',
 };
 
 const TAG: Partial<Record<OptionState, string>> = {
@@ -50,7 +50,7 @@ export function OptionRow({ index, text, state, onPress, disabled }: { index: nu
         </View>
       </Item.Media>
       <Item.Content>
-        <Text>{text}</Text>
+        <Text size="lg">{text}</Text>
         {tag ? (
           <Text size="xs" weight="semibold" className={state === 'wrong' ? 'text-destructive-foreground' : state === 'selected' ? '' : 'text-success-foreground'}>
             {tag}

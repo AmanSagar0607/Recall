@@ -51,6 +51,10 @@ export type Attempt = {
 export type ThemePreference = 'system' | 'light' | 'dark';
 
 export type Settings = {
+  /** First-run profile. `onboarded` stays false until the welcome screen is completed. */
+  name: string;
+  avatar: number;
+  onboarded: boolean;
   theme: ThemePreference;
   defaultTestMinutes: number;
   defaultTestCount: number;
@@ -92,6 +96,9 @@ export type FocusSession = {
 };
 
 export const defaultSettings: Settings = {
+  name: '',
+  avatar: 0,
+  onboarded: false,
   theme: 'system',
   defaultTestMinutes: 20,
   defaultTestCount: 20,

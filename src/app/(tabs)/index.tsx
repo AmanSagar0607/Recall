@@ -1,24 +1,26 @@
 import { router } from 'expo-router';
-import { Badge } from 'panelui-native/components/badge';
 import { Button } from 'panelui-native/components/button';
-import { Card } from 'panelui-native/components/card';
 import { EmptyState } from 'panelui-native/components/empty-state';
 import { Item } from 'panelui-native/components/item';
 import { Kpi } from 'panelui-native/components/kpi';
-import { Progress } from 'panelui-native/components/progress';
 import { BookIcon, ChevronRightIcon, PlusIcon, TimerIcon } from 'panelui-native/icons';
 import { Text } from 'panelui-native/primitives/text';
-import { View } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
+import { Pressable, View } from 'react-native';
 
+import { Avatar } from '@/components/avatar';
 import { Screen, SectionTitle, Stat, relativeDate } from '@/components/ui';
 import { focusTotals, formatClock, formatMinutes, PHASE_LABEL, remaining } from '@/lib/focus';
 import { useFocus } from '@/lib/focus-store';
+import { heroGradient } from '@/constants/tokens';
+import { useThemeName } from '@/hooks/use-theme';
 import { formatMarks } from '@/lib/scoring';
 import { bankStats, overallAccuracy, playable } from '@/lib/session';
 import { useAppStore } from '@/lib/store';
 
 export default function Dashboard() {
-  const { banks, attempts } = useAppStore();
+  const { banks, attempts, settings } = useAppStore();
+  const themeName = useThemeName();
   const focus = useFocus();
   const focusTime = focusTotals(focus.sessions);
   const totalQuestions = banks.reduce((sum, b) => sum + b.questions.length, 0);
@@ -30,11 +32,16 @@ export default function Dashboard() {
     <Screen
       title="Recall"
       wordmark
-      subtitle={new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}
+      subtitle={`${settings.name ? `Hi, ${settings.name} · ` : ''}${new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}`}
       right={
+        <View className="flex-row items-center gap-3">
+        <Pressable accessibilityRole="button" accessibilityLabel="Open settings" onPress={() => router.push('/settings')}>
+          <Avatar index={settings.avatar} name={settings.name} size={36} />
+        </Pressable>
         <Button size="sm" startContent={<PlusIcon size={16} />} onPress={() => router.push('/import')}>
           Import
         </Button>
+        </View>
       }>
       {!banks.length ? (
         <EmptyState variant="card">
@@ -135,40 +142,62 @@ export default function Dashboard() {
     const stats = bankStats(bank.id, attempts);
     const ready = playable(bank).length;
     return (
-      <Card>
-        <Card.Header>
-          <View className="flex-row items-center gap-2">
-            <Badge variant="secondary" size="sm">
+      <LinearGradient
+        colors={[...heroGradient[themeName]]}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={{ borderRadius: 24, padding: 20, gap: 16 }}>
+        <View className="flex-row items-center gap-2">
+          <View className="rounded-full bg-white/20 px-3 py-1">
+            <Text size="xs" weight="semibold" className="uppercase tracking-widest text-white">
               {attempts.length ? 'Continue' : 'Start here'}
-            </Badge>
-            {stats.bestPercent !== null && (
-              <Badge variant="success" size="sm">
-                Best {stats.bestPercent}%
-              </Badge>
-            )}
+            </Text>
           </View>
-          <Card.Title numberOfLines={2}>{bank.title}</Card.Title>
-          <Card.Description>
-            {ready} question{ready === 1 ? '' : 's'} ready · {stats.attempts} attempt{stats.attempts === 1 ? '' : 's'}
-          </Card.Description>
-        </Card.Header>
-        {stats.bestPercent !== null && (
-          <Card.Content>
-            <Progress value={Math.max(0, stats.bestPercent)} size="sm" color="success" />
-          </Card.Content>
-        )}
-        <Card.Footer>
-          <Button className="flex-1" disabled={!ready} onPress={() => router.push({ pathname: '/practice/[id]', params: { id: bank.id } })}>
-            Practice
-          </Button>
-          <Button className="flex-1" variant="outline" startContent={<TimerIcon size={16} />} disabled={!ready} onPress={() => router.push({ pathname: '/bank/[id]', params: { id: bank.id, test: '1' } })}>
-            Mock test
-          </Button>
+          {stats.bestPercent !== null && (
+            <View className="rounded-full bg-white/20 px-3 py-1">
+              <Text size="xs" weight="semibold" className="text-white">
+                Best {stats.bestPercent}%
+              </Text>
+            </View>
+          )}
+          <View className="flex-1" />
           <Button variant="ghost" size="icon" accessibilityLabel="Open bank" onPress={() => router.push({ pathname: '/bank/[id]', params: { id: bank.id } })}>
-            <ChevronRightIcon size={18} />
+            <ChevronRightIcon size={20} color="#fff" />
           </Button>
-        </Card.Footer>
-      </Card>
+        </View>
+        <View className="gap-1">
+          <Text size="2xl" weight="bold" numberOfLines={2} className="text-white">
+            {bank.title}
+          </Text>
+          <Text size="sm" className="text-white/80">
+            {ready} question{ready === 1 ? '' : 's'} ready · {stats.attempts} attempt{stats.attempts === 1 ? '' : 's'}
+          </Text>
+        </View>
+        {stats.bestPercent !== null && (
+          <View className="h-2 overflow-hidden rounded-full bg-white/25">
+            <View className="h-2 rounded-full bg-white" style={{ width: `${Math.max(0, Math.min(100, stats.bestPercent))}%` }} />
+          </View>
+        )}
+        <View className="flex-row gap-3">
+          <Button
+            className="h-14 flex-1 rounded-2xl bg-white"
+            disabled={!ready}
+            onPress={() => router.push({ pathname: '/practice/[id]', params: { id: bank.id } })}>
+            <Text weight="semibold" className="text-[#3B46B5]">
+              Practice
+            </Text>
+          </Button>
+          <Button
+            className="h-14 flex-1 rounded-2xl border border-white/40 bg-white/15"
+            disabled={!ready}
+            startContent={<TimerIcon size={16} color="#fff" />}
+            onPress={() => router.push({ pathname: '/bank/[id]', params: { id: bank.id, test: '1' } })}>
+            <Text weight="semibold" className="text-white">
+              Mock test
+            </Text>
+          </Button>
+        </View>
+      </LinearGradient>
     );
   }
 }
