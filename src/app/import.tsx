@@ -173,7 +173,7 @@ export default function ImportScreen() {
         <Card>
           <Card.Header>
             <Card.Title size="base">Or paste text</Card.Title>
-            <Card.Description>Numbered questions with options. Answers inline (“Answer: B”) or as a key at the end (“1. B 2. C”).</Card.Description>
+            <Card.Description>Numbered questions with options. Answers inline (“Answer: B”) or as a key at the end (“1. B 2. C”). In Word files, a correct option in bold, colour or highlight is picked up automatically.</Card.Description>
           </Card.Header>
           <Card.Content>
             <Textarea id="import-paste" value={pasted} onChangeText={setPasted} rows={6} maxRows={14} autoGrow placeholder={'1. What is 2 + 2?\nA) 3\nB) 4\nC) 5\nD) 6\n\nAnswer key\n1. B'} accessibilityLabel="Paste questions" />
